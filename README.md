@@ -17,7 +17,7 @@ Consider a measured feature $x$ from a Gaussian distribution that is either sign
 
 The graph above shows the signal and background distributions. The dotted line at x = 0.5 is an example observation.
 
-In Bayesian classification, we start with the same prior for each independent observation. For our case, we make a simplification that both classes have equal prior probabilities, e.g., P(S) = 0.5 and P(B) = 0.5. In many experiments such as particle physics experiments, background events are much more abundant than signal events, but for this first pass, we assume equal periors.
+In Bayesian classification, we start with the same prior for each independent observation. For our case, we make a simplification that both classes have equal prior probabilities, e.g., P(S) = 0.5 and P(B) = 0.5. In many experiments such as particle physics experiments, background events are much more abundant than signal events, but for this first pass, we assume equal priors.
 
 Bayes theorem gives: 
 
@@ -37,6 +37,10 @@ which can be rewritten as a sigmoid function,
 $$
 \frac{1}{1+e^{-2x}}.
 $$
+
+![Sigmoid function](graph2.svg)
+
+The above graph shows the analytical posterior probability of signal. At x = 0.5, q(0.5) = 0.731. This indicates that an observation of x = 0.5 has a 73.1% probability of being signal (as opposed to being background).
 
 ### Dataset 
 
