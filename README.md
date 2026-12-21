@@ -13,9 +13,7 @@ This is a study of uncertainty estimation in a small language model using reinfo
 
 Consider a measured feature $x$ from either signal (S) or background (B): $x\mid S\sim\mathcal{N}(1,1),\qquad x\mid B\sim\mathcal{N}(-1,1).$
 
-Both classes have unit variance and equal prior probabilities. Bayes' theorem gives $ q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)}=\frac{1}{1+e^{-2x}}.$
-
-For example, at $x=0$ the signal probability is 0.5, whereas at $x=2$ it is approximately 0.982.
+Both classes have unit variance and equal prior probabilities. Bayes' theorem gives $q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)}=\frac{1}{1+e^{-2x}}.$
 
 ### Dataset 
 
@@ -111,16 +109,17 @@ Both training configurations start independently from the same original model, u
 
 All three models are evaluated on the same 500 held-out examples using greedy decoding.
 
-Invalid outputs count as incorrect for overall accuracy. For probability errors, we also compare the 447 examples with valid predictions from all three models.
+**Samples**
+- "All" refers to all samples
+- The original model had 447 out of 500 valid responses, and thus 53 invalid responses. But, the two trained models had 500/500 or 100% valid responses. To ensure accurate comparison, the category "common valid" refers to a comparison of the 447 valid responses from the original model with the two new models. 
 
 | Metric | Original | Accuracy-Trained | Brier-Trained |
 |---|---:|---:|---:|
-| Valid output rate | 89.4% | **100%** | **100%** |
-| Classification accuracy (all) | 75.4% | **87.4%** | **87.4%** |
-| Classification accuracy (common valid) | 84.34% | **86.13%** | **86.13%** |
-| Brier score (common valid) | 0.13534 | **0.11699** | 0.11826 |
-| Posterior MSE (common valid) | 0.04016 | **0.01382** | 0.01430 |
-| Overconfident wrong predictions (all) | **2.2%** | 2.4% | 3.4% |
+| Classification accuracy (all) | 75.4% | 87.4% | 87.4% |
+| Classification accuracy (common valid) | 84.34% | 86.13% | 86.13% |
+| Brier score (common valid) | 0.13534 | 0.11699 | 0.11826 |
+| Posterior MSE (common valid) | 0.04016 | 0.01382 | 0.01430 |
+| Overconfident wrong predictions (all) | 2.2% | 2.4% | 3.4% |
 
 Posterior mean squared error (MSE) measures deviation from the exact Bayesian posterior:
 
@@ -211,36 +210,6 @@ RUN_BRIER = True
 This trains the Brier configuration independently and compares all three models.
 
 Completed predictions and training checkpoints are reused. Keep the same settings, package versions, and run directory between stages.
-
-### Results Directory
-
-```text
-runs/001_staged_250steps_local/
-├── run_settings.json
-├── software_versions.json
-├── train_data.csv
-├── test_data.csv
-├── accuracy/
-│   ├── adapter/
-│   ├── checkpoints/
-│   └── training_history.csv
-├── brier/
-│   ├── adapter/
-│   ├── checkpoints/
-│   └── training_history.csv
-├── predictions_original.csv
-├── predictions_accuracy.csv
-├── predictions_brier.csv
-├── comparison_accuracy/
-└── comparison_all/
-    ├── evaluation_summary.csv
-    ├── paired_comparisons.csv
-    ├── per_example.csv
-    ├── calibration_bins.csv
-    ├── posterior_comparison.png
-    ├── calibration.png
-    └── training_rewards.png
-```
 
 ## References
 
