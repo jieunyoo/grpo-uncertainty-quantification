@@ -2,7 +2,7 @@
 
 ## Experiment 01
 
-This is a study of uncertainty estimation in a small language model using reinforcement learning with verifiable rewards (RLVR).
+LLMs could be given a description of a statistical problem and be asked to report an estimate. In principle, the LLM could be asked to solve different problems involving different distributions, without building a specialized classifier for each distribution. This work is a study of uncertainty estimation for such distributions in a small language model using reinforcement learning with verifiable rewards (RLVR).
 
 **Research question:** Does optimizing classification accuracy also improve probability estimation, or is a probability-sensitive reward needed?
 
@@ -49,9 +49,6 @@ The above graph shows the analytical posterior probability of signal. At x = 0.5
   - For each $x$, we calculated the analytical posterior. $q(x)=\frac{1}{1+e^{-2x}}$.
   - We generated a binary class label by sampling from a Bernoulli distribution, $y\sim\mathrm{Bernoulli}(q(x))$. Each observation was assigned a signal label ($y=1$) with probability $q(x)$ and a background label ($y=0$) with probability $1-q(x)$.
   - Then, we asked the LLM to estimate the signal probability given $x$ and the distribution assumptions.
-  - Our model receives the signal distribution, background distribution, class prior probabilities, and observed feature.
-- Note: we gave the model the distribution assumptions and observed feature, but not the true posterior or sampled label. This is since we want our model to estimate the probability of an unknown event.
-- The feature values are sampled from a grid to cover different levels of ambiguity, rather than directly from the Gaussian mixture. The known conditional posterior provides an analytical reference for evaluating the model.
 
 ## 2. Reward Functions
 
