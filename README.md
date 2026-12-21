@@ -243,6 +243,81 @@ This trains the Brier configuration independently and compares all three models.
 
 Completed predictions and training checkpoints are reused. Keep the same settings, package versions, and run directory between stages.
 
+
+
+## Experiment 02 — Conventional Machine Learning Benchmarks
+
+### Motivation
+
+To better understand the limitations of LLM-based probability estimation, we compare the GRPO-trained models with conventional machine learning classifiers.
+
+The objective is to investigate whether simpler models can recover the analytical Bayesian posterior more accurately using the same training data.
+
+### Methodology
+
+We reuse the original 1,000 training samples and 500 test samples from Experiment 01. The models receive the numerical feature $x$ as input and are trained using the sampled binary class label $y$. 
+
+Three conventional models are considered:
+
+| Model | Training Objective | Trainable Parameters |
+|---|---|---:|
+| Logistic regression | Binary cross-entropy | 2 |
+| Fully connected NN (BCE) | Binary cross-entropy | 321 |
+| Fully connected NN (Brier) | Brier loss | 321 |
+
+Logistic regression estimates the probability using
+
+$$
+p(x)=\frac{1}{1+e^{-(wx+b)}}.
+$$
+
+The theoretical optimal parameters for our statistical problem are $w=2$ and $b=0$.
+
+Both neural networks use two hidden layers of 16 neurons, Tanh activation functions, and a sigmoid output. They are trained with identical initialization and optimization settings.
+
+### Neural Network Training Configuration
+
+| Parameter | Setting |
+|---|---|
+| Architecture | 1 → 16 → 16 → 1 |
+| Hidden activation | Tanh |
+| Output activation | Sigmoid |
+| Optimizer | Adam |
+| Learning rate | 0.01 |
+| Epochs | 300 |
+| Batch size | 1,000 |
+| Random seed | 3407 |
+| Device | CPU |
+
+### Results
+
+Probability estimation errors are compared using the same 447 test examples for which all models returned valid predictions. Overall classification accuracy includes all 500 test examples.
+
+| Model | Overall Accuracy | Brier Score (Common Valid) | Posterior MSE (Common Valid) |
+|---|---:|---:|---:|
+| Analytical posterior | 87.4% | 0.100859 | 0.000000 |
+| Logistic regression | 87.4% | **0.100583** | **0.000126** |
+| NN (BCE) | **87.8%** | 0.101187 | 0.000511 |
+| NN (Brier) | **87.8%** | 0.101154 | 0.000431 |
+| Original LLM | 75.4% | 0.135335 | 0.040156 |
+| Accuracy-trained LLM | 87.4% | 0.116990 | 0.013818 |
+| Brier-trained LLM | 87.4% | 0.118259 | 0.014297 |
+
+### Key Findings
+
+- All conventional models accurately reproduce the analytical sigmoid curve.
+- The small neural networks also substantially outperform the LLMs in probability estimation.
+- Logistic regression performs particularly well because its functional form matches the underlying analytical posterior.
+
+
+### Interpretation and Future Direction
+
+Conventional machine learning models are more suitable for this specific, fixed statistical problem. However, our trained classifiers do not directly accommodate changes in the underlying distributions because they receive only the observed feature as input.
+
+An LLM could potentially estimate probabilities across different statistical problems by interpreting new distribution assumptions and class priors provided through natural-language prompts.
+
+The next stage of this project will investigate whether reinforcement learning improves this statistical generalization capability, rather than simply reinforcing a problem-specific classification rule.
+
 ## References
 
 - [Qwen3-0.6B Model Card](https://huggingface.co/Qwen/Qwen3-0.6B)
