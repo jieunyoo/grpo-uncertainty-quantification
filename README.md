@@ -9,7 +9,7 @@ This is a study of uncertainty estimation in a small language model using reinfo
 **LLM Model**: Qwen3-0.6B 
 
 
-## 1. Statistical Problem
+## 1. Problem
 
 Consider a measured feature $x$ from either signal (S) or background (B): $x\mid S\sim\mathcal{N}(1,1),\qquad x\mid B\sim\mathcal{N}(-1,1).$
 
@@ -111,7 +111,8 @@ All three models are evaluated on the same 500 held-out examples using greedy de
 
 **Samples**
 - "All" refers to all samples
-- The original model had 447 out of 500 valid responses, and thus 53 invalid responses. But, the two trained models had 500/500 or 100% valid responses. To ensure accurate comparison, the category "common valid" refers to a comparison of the 447 valid responses from the original model with the two new models. 
+- The original model had 447 out of 500 valid responses, and thus 53 invalid responses. But, the two trained models had 500/500 or 100% valid responses. To ensure accurate comparison, the category "common valid" refers to a comparison of the 447 valid responses from the original model with the two new models.
+- We told the models to only output a probability as a number and the output was limited to 32 tokens. But, in 53 of the cases, the original model ignored our instructions and instead started to explaining steps. With the our token limit, no probability output was thus given.
 
 | Metric | Original | Accuracy-Trained | Brier-Trained |
 |---|---:|---:|---:|
