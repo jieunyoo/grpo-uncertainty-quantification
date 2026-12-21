@@ -13,6 +13,10 @@ This is a study of uncertainty estimation in a small language model using reinfo
 
 Consider a measured feature $x$ from a Gaussian distribution that is either signal or background. The signal distribution has a mean of +1 and standard deviation of 1, and the background distribution has a mean of -1 and a standard deviation of 1.
 
+![Signal and background distributions](graph1.svg)
+
+The graph above shows the signal and background distributions. The dotted line at x = 0.5 is an example observation.
+
 In Bayesian classification, we start with the same prior for each independent observation. For our case, we make a simplification that both classes have equal prior probabilities, e.g., P(S) = 0.5 and P(B) = 0.5. In many experiments such as particle physics experiments, background events are much more abundant than signal events, but for this first pass, we assume equal periors.
 
 Bayes' theorem gives $q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)}=\frac{1}{1+e^{-2x}}.$ 
