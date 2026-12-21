@@ -11,15 +11,21 @@ This is a study of uncertainty estimation in a small language model using reinfo
 
 ## 1. Problem
 
-Consider a measured feature $x$ from either signal (S) or background (B): $x\mid S\sim\mathcal{N}(1,1),\qquad x\mid B\sim\mathcal{N}(-1,1).$
+Consider a measured feature $x$ from a Gaussian distribution that is either signal or background. The signal distribution has a mean of +1 and standard deviation of 1, and the background distribution has a mean of -1 and a standard deviation of 1.
 
-Both classes have unit variance and equal prior probabilities. Bayes' theorem gives $q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)}=\frac{1}{1+e^{-2x}}.$
+In Bayesian classification, we start with the same prior for each independent observation. For our case, we make a simplification that both classes have equal prior probabilities, e.g., P(S) = 0.5 and P(B) = 0.5. In many experiments such as particle physics experiments, background events are much more abundant than signal events, but for this first pass, we assume equal periors.
+
+Bayes' theorem gives $q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)}=\frac{1}{1+e^{-2x}}.$ 
 
 ### Dataset 
 
-- Generated 1,000 training examples and 500 distinct held-out examples from a uniform grid on [-3, 3], without feature-value overlap.
-- Sampled each binary label from the corresponding posterior: $y\sim\mathrm{Bernoulli}(q(x))$.
-- Gave the model the distribution assumptions and observed feature, but not the true posterior or sampled label.
+- Created a uniform grid on [-3, 3] with increments of 0.001. This gave 6000 intervals, and 6001 grid points (including both endpoints). We then randomly selected 1,000 training samples and 500 test samples without replacement; this insured no overlap in feature values (e.g,, all $x$ values were unique).
+  - We used a uniform distribution to ensure coverage across the entire feature range.- 
+  - For each $x$, we calculated the analytical posterior. $q(x)=\frac{1}{1+e^{-2x}}$.
+  - We generated a binary class label by sampling from a Bernoulli distribution, $y\sim\mathrm{Bernoulli}(q(x))$. Each observation was assigned a signal label ($y=1$) with probability $q(x)$ and a background label ($y=0$) with probability $1-q(x)$.
+  - Then, we asked the LLM to estimate the signal probability given $x$ and the distribution assumptions.
+  - Our model receives the signal distribution, background distribution, class prior probabilities, and observed feature.
+- Note: we gave the model the distribution assumptions and observed feature, but not the true posterior or sampled label. This is since we want our model to estimate the probability of an unknown event.
 - The feature values are sampled from a grid to cover different levels of ambiguity, rather than directly from the Gaussian mixture. The known conditional posterior provides an analytical reference for evaluating the model.
 
 ## 2. Reward Functions
@@ -65,7 +71,10 @@ $$
 - $A_i$: relative advantage of candidate response $i$.
 - $G$: number of candidate responses generated per prompt.
 
-Reward standard-deviation scaling is disabled, so the advantage retains the magnitude of differences in reward. Dr. GRPO uses fixed loss normalization to reduce response-length effects. The KL penalty is disabled.
+Reward standard-deviation scaling is disabled, so the advantage retains the magnitude of differences in reward. 
+
+### Dr. GRPO (GRPO Done Right)
+Dr. GRPO is a revised GRPO algorithm. It uses a constant as a fixed normalization loss. This reduces response-length effects. So, we are only seeking a probability as an output, a constant normalization loss is appropriate for us. The KL penalty is disabled. KL divergence measures how different two probability distributions are. Implementing a KL penalty generally discourages excessive deviation from the reference model.
 
 ### Low-Rank Adaptation (LoRA)
 
