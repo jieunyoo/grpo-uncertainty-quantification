@@ -19,7 +19,24 @@ The graph above shows the signal and background distributions. The dotted line a
 
 In Bayesian classification, we start with the same prior for each independent observation. For our case, we make a simplification that both classes have equal prior probabilities, e.g., P(S) = 0.5 and P(B) = 0.5. In many experiments such as particle physics experiments, background events are much more abundant than signal events, but for this first pass, we assume equal periors.
 
-Bayes' theorem gives $q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)}=\frac{1}{1+e^{-2x}}.$ 
+Bayes theorem gives: 
+
+$$
+P(S\mid x)=\frac{P(x\mid S)P(S)}
+{P(x\mid S)P(S)+P(x\mid B)P(B)}
+$$
+
+For our simple case of equal prior probabilities, Bayes' theorem simplifies to give 
+
+$$
+q(x)=P(S\mid x)=\frac{p(x\mid S)}{p(x\mid S)+p(x\mid B)},
+$$
+
+which can be rewritten as a sigmoid function,
+
+$$
+\frac{1}{1+e^{-2x}}.
+$$
 
 ### Dataset 
 
