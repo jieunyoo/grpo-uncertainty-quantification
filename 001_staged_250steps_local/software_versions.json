@@ -1,0 +1,13 @@
+{
+  "torch": "2.14.1+cu132",
+  "transformers": "5.18.0",
+  "trl": "1.20.0",
+  "peft": "0.22.0",
+  "accelerate": "1.16.0",
+  "bitsandbytes": "0.51.0",
+  "datasets": "4.8.5",
+  "unsloth": "2026.12.13",
+  "unsloth_zoo": "2026.12.10",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2"
+}

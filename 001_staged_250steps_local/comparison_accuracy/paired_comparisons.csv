@@ -1,0 +1,4 @@
+metric,candidate,reference,n,difference,ci95_low,ci95_high
+accuracy_all,accuracy,original,500,0.12,0.088,0.15404999999999971
+brier_penalized,accuracy,original,500,-0.11925771916000001,-0.149382218098,-0.09044762607000002
+posterior_mse_common,accuracy,original,447,-0.02633772302560959,-0.033723680598565633,-0.019209146696115842
