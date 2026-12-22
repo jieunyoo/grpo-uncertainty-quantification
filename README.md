@@ -1,22 +1,10 @@
-# grpo-uncertainty-quantification
-
 # Uncertainty Quantification in Large Language Models
 
-A controlled study of probability estimation, reinforcement learning, 
-and statistical generalization using a particle physics-inspired 
-signal/background classification problem.
-
-## Project Overview
+## Overview
 
 This project investigates whether reinforcement learning with verifiable 
 rewards (RLVR) can improve the ability of a small language model to 
-estimate probabilities and quantify uncertainty.
-
-A synthetic binary classification problem with an analytically known 
-Bayesian posterior is used to distinguish classification performance 
-from accurate probability estimation.
-
-The study is divided into three experiments:
+estimate probabilities and quantify uncertainty. The study is divided into three experiments:
 
 | Experiment | Methodology | Objective |
 |---|---|---|
@@ -55,9 +43,6 @@ class rather than a general procedure for Bayesian inference.
 The study highlights the distinction between classification accuracy,
 probability estimation, instruction-following, and generalization.
 
-These findings are specific to the model, training configurations,
-and evaluation conditions investigated.
-
 ## Technologies
 
 - Python, PyTorch, NumPy, pandas, scikit-learn, and Matplotlib
@@ -65,8 +50,6 @@ and evaluation conditions investigated.
 - Group Relative Policy Optimization (GRPO)
 - Low-Rank Adaptation (LoRA) and 4-bit quantization
 - Google Colab and local NVIDIA RTX 4070 GPU (WSL)
-
-
 
 
 ## Experiment 01
@@ -318,15 +301,13 @@ Completed predictions and training checkpoints are reused. Keep the same setting
 
 ### Motivation
 
-To better understand the limitations of LLM-based probability estimation, we compare the GRPO-trained models with conventional machine learning classifiers.
-
-The objective is to investigate whether simpler models can recover the analytical Bayesian posterior more accurately using the same training data.
+To better understand the limitations of LLM-based probability estimation, the GRPO-trained models were compared with classical machine learning classifiers.
 
 ### Methodology
 
-We reuse the original 1,000 training samples and 500 test samples from Experiment 01. The models receive the numerical feature $x$ as input and are trained using the sampled binary class label $y$. 
+The original 1,000 training samples and 500 test samples from Experiment 01 were reused. The models receive the numerical feature $x$ as input and are trained using the sampled binary class label $y$. 
 
-Three conventional models are considered:
+Three conventional models were considered:
 
 | Model | Training Objective | Trainable Parameters |
 |---|---|---:|
@@ -374,18 +355,18 @@ Probability estimation errors are compared using the same 447 test examples for 
 
 ### Key Findings
 
-- All conventional models accurately reproduce the analytical sigmoid curve.
+- The classical machine learning models accurately reproduce the analytical sigmoid curve.
 - The small neural networks also substantially outperform the LLMs in probability estimation.
 - Logistic regression performs particularly well because its functional form matches the underlying analytical posterior.
 
 
-### Interpretation and Future Direction
+### Interpretation
 
-Conventional machine learning models are more suitable for this specific, fixed statistical problem. However, our trained classifiers do not directly accommodate changes in the underlying distributions because they receive only the observed feature as input.
+Classical machine learning models are more suitable for this specific, fixed statistical problem. However, a classifier trained for one specific case is not as robust to different problems (unless specifically trained for such). 
 
 An LLM could potentially estimate probabilities across different statistical problems by interpreting new distribution assumptions and class priors provided through natural-language prompts.
 
-The next stage of this project will investigate whether reinforcement learning improves this statistical generalization capability, rather than simply reinforcing a problem-specific classification rule.
+The next stage of this project investigates whether reinforcement learning improves this statistical generalization capability, rather than simply reinforcing a problem-specific classification rule.
 
 
 
@@ -395,7 +376,7 @@ The next stage of this project will investigate whether reinforcement learning i
 
 Investigate whether the original and GRPO-trained language models
 can adapt their probability estimates to changes in the underlying
-statistical assumptions without additional training.
+statistical assumptions **without** additional training.
 
 While Experiment 01 demonstrated improved classification and
 probability estimation, it remained unclear whether the models
@@ -406,8 +387,6 @@ original classification problem.
 
 Five configurations were evaluated by modifying the Gaussian
 distribution parameters and prior probabilities.
-
-Both signal and background distributions have unit variance.
 
 | Configuration | Signal mean | Background mean | Signal prior |
 |---|---:|---:|---:|
@@ -478,7 +457,7 @@ returned valid probabilities within each configuration.
 
 ### Posterior Comparison
 
-![Posterior comparison](runs/003_statistical_generalization_50examples/posterior_comparison.png)
+![Posterior comparison](posterior_comparison.png)
 
 ## Interpretation
 
@@ -487,11 +466,6 @@ returned valid probabilities within each configuration.
 
 - Both models improved posterior estimation relative to the original
   model in four of the five statistical configurations.
-
-- Perfect classification agreement in the baseline, greater overlap,
-  and greater separation configurations does not necessarily indicate
-  statistical generalization, since these configurations share the
-  same decision boundary at $x=0$.
 
 - For all 50 feature values, both GRPO-trained models maintained
   their original classification decisions across all five configurations.
@@ -523,7 +497,7 @@ Consider an observed feature value of $x=-1.014$:
 | Brier GRPO | 0.014 | 0.014 |
 
 Although the analytical signal probability changes from approximately
-12% to 88%, none of the models correctly adjusts its classification
+12% to 88%, none of the models correctly adjusted its classification
 decision.
 
 ## Conclusion
