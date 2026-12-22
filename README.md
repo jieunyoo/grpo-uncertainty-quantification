@@ -1,5 +1,74 @@
 # grpo-uncertainty-quantification
 
+# Uncertainty Quantification in Large Language Models
+
+A controlled study of probability estimation, reinforcement learning, 
+and statistical generalization using a particle physics-inspired 
+signal/background classification problem.
+
+## Project Overview
+
+This project investigates whether reinforcement learning with verifiable 
+rewards (RLVR) can improve the ability of a small language model to 
+estimate probabilities and quantify uncertainty.
+
+A synthetic binary classification problem with an analytically known 
+Bayesian posterior is used to distinguish classification performance 
+from accurate probability estimation.
+
+The study is divided into three experiments:
+
+| Experiment | Methodology | Objective |
+|---|---|---|
+| 01 — GRPO Fine-Tuning | Qwen3-0.6B with accuracy and Brier reward functions | Investigate the effect of different training objectives on uncertainty estimation |
+| 02 — Conventional Machine Learning | Logistic regression and fully connected neural networks | Establish conventional ML benchmarks using the same datasets |
+| 03 — Statistical Generalization | Evaluation under modified statistical assumptions | Investigate whether the LLMs can generalize beyond the original training problem |
+
+## Key Findings
+
+- GRPO fine-tuning improved classification accuracy from 75.4% to 87.4%
+  and increased valid response rates from 89.4% to 100% on the original
+  held-out evaluation dataset.
+
+- Both reward functions reduced posterior estimation error, but neither
+  consistently produced better uncertainty estimates than the other.
+
+- Logistic regression and small neural networks reproduced the analytical
+  posterior substantially more accurately than the LLMs.
+
+- The GRPO-trained models retained the original classification decision
+  boundary even when the distribution assumptions and prior probabilities
+  were changed.
+
+- Reversing the signal and background distributions resulted in incorrect
+  classification decisions for all 50 evaluation examples for both
+  GRPO-trained models.
+
+## Conclusion
+
+Although reinforcement learning improved performance on the original
+task, these improvements did not translate into reliable statistical
+generalization. The results are consistent with the models learning a
+task-specific relationship between the observed feature and the predicted
+class rather than a general procedure for Bayesian inference.
+
+The study highlights the distinction between classification accuracy,
+probability estimation, instruction-following, and generalization.
+
+These findings are specific to the model, training configurations,
+and evaluation conditions investigated.
+
+## Technologies
+
+- Python, PyTorch, NumPy, pandas, scikit-learn, and Matplotlib
+- Hugging Face Transformers, TRL, PEFT, and Unsloth
+- Group Relative Policy Optimization (GRPO)
+- Low-Rank Adaptation (LoRA) and 4-bit quantization
+- Google Colab and local NVIDIA RTX 4070 GPU (WSL)
+
+
+
+
 ## Experiment 01
 
 LLMs could be given a description of a statistical problem and be asked to report an estimate. In principle, the LLM could be asked to solve different problems involving different distributions, without building a specialized classifier for each distribution. This work is a study of uncertainty estimation for such distributions in a small language model using reinforcement learning with verifiable rewards (RLVR).
@@ -317,6 +386,155 @@ Conventional machine learning models are more suitable for this specific, fixed 
 An LLM could potentially estimate probabilities across different statistical problems by interpreting new distribution assumptions and class priors provided through natural-language prompts.
 
 The next stage of this project will investigate whether reinforcement learning improves this statistical generalization capability, rather than simply reinforcing a problem-specific classification rule.
+
+
+
+# Experiment 03 — Statistical Generalization
+
+## Objective
+
+Investigate whether the original and GRPO-trained language models
+can adapt their probability estimates to changes in the underlying
+statistical assumptions without additional training.
+
+While Experiment 01 demonstrated improved classification and
+probability estimation, it remained unclear whether the models
+learned a general statistical relationship or specialized in the
+original classification problem.
+
+## Statistical Configurations
+
+Five configurations were evaluated by modifying the Gaussian
+distribution parameters and prior probabilities.
+
+Both signal and background distributions have unit variance.
+
+| Configuration | Signal mean | Background mean | Signal prior |
+|---|---:|---:|---:|
+| Baseline | +1 | -1 | 0.5 |
+| Greater overlap | +0.5 | -0.5 | 0.5 |
+| Greater separation | +2 | -2 | 0.5 |
+| Reduced signal prior | +1 | -1 | 0.1 |
+| Reversed classes | -1 | +1 | 0.5 |
+
+For each configuration, the analytical posterior is calculated
+using Bayes' theorem:
+
+$$
+q(x)=P(S\mid x)=
+\frac{\pi_S f_S(x)}
+{\pi_S f_S(x)+(1-\pi_S)f_B(x)}
+$$
+
+where $\pi_S$ is the signal prior probability and $f_S(x)$ and
+$f_B(x)$ are the corresponding probability density functions.
+
+## Evaluation Methodology
+
+- Evaluate the original Qwen3-0.6B model and both GRPO-trained
+  models from Experiment 01.
+- Generate 50 previously unseen feature values and reuse them
+  across all five statistical configurations.
+- Provide the models with the distribution assumptions, prior
+  probabilities, and observed feature value.
+- Evaluate a total of 750 LLM responses without updating any
+  model weights.
+- Compare the predicted probabilities with the analytical posterior.
+
+## Results
+
+### Agreement with the Bayesian Classification Decision
+
+| Configuration | Original | Accuracy GRPO | Brier GRPO |
+|---|---:|---:|---:|
+| Baseline | 86% | 100% | 100% |
+| Greater overlap | 94% | 100% | 100% |
+| Greater separation | 88% | 100% | 100% |
+| Reduced signal prior | 76% | 84% | 84% |
+| Reversed classes | 2% | 0% | 0% |
+
+Invalid responses are counted as incorrect predictions.
+
+### Posterior Mean Squared Error
+
+The posterior MSE measures the difference between the predicted
+probability $p(x)$ and analytical posterior $q(x)$:
+
+$$
+\mathrm{MSE}=\frac{1}{N}\sum_{i=1}^{N}
+\left(p(x_i)-q(x_i)\right)^2
+$$
+
+The comparison uses feature values for which all three models
+returned valid probabilities within each configuration.
+
+| Configuration | Common valid samples | Original | Accuracy GRPO | Brier GRPO |
+|---|---:|---:|---:|---:|
+| Baseline | 46 | 0.04372 | 0.01852 | 0.01850 |
+| Greater overlap | 48 | 0.02980 | 0.02605 | 0.02736 |
+| Greater separation | 48 | 0.05579 | 0.02833 | 0.02709 |
+| Reduced signal prior | 50 | 0.12472 | 0.07728 | 0.07850 |
+| Reversed classes | 25 | 0.33916 | 0.36221 | 0.39135 |
+
+### Posterior Comparison
+
+![Posterior comparison](runs/003_statistical_generalization_50examples/posterior_comparison.png)
+
+## Interpretation
+
+- Both GRPO-trained models returned valid numerical probabilities
+  for every evaluation example across all five configurations.
+
+- Both models improved posterior estimation relative to the original
+  model in four of the five statistical configurations.
+
+- Perfect classification agreement in the baseline, greater overlap,
+  and greater separation configurations does not necessarily indicate
+  statistical generalization, since these configurations share the
+  same decision boundary at $x=0$.
+
+- For all 50 feature values, both GRPO-trained models maintained
+  their original classification decisions across all five configurations.
+
+- Neither model successfully adapted its decision boundary to the
+  reduced signal prior or reversed class distributions.
+
+## Example: Reversed Class Distributions
+
+For the baseline configuration, the analytical posterior is
+
+$$
+q(x)=\frac{1}{1+e^{-2x}}.
+$$
+
+Reversing the signal and background distributions gives
+
+$$
+q_{\mathrm{reversed}}(x)=\frac{1}{1+e^{2x}}.
+$$
+
+Consider an observed feature value of $x=-1.014$:
+
+| Model | Baseline probability | Reversed probability |
+|---|---:|---:|
+| Analytical posterior | 0.1163 | 0.8837 |
+| Original LLM | 0.114 | 0.114 |
+| Accuracy GRPO | 0.014 | 0.100 |
+| Brier GRPO | 0.014 | 0.014 |
+
+Although the analytical signal probability changes from approximately
+12% to 88%, none of the models correctly adjusts its classification
+decision.
+
+## Conclusion
+
+GRPO improved instruction-following and probability estimation
+but did not produce reliable statistical generalization.
+
+The results are consistent with the models relying on a learned
+association between the sign of the observed feature and the
+predicted class rather than performing general Bayesian inference.
+
 
 ## References
 
